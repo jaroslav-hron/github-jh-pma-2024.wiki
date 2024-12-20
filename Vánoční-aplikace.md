@@ -111,6 +111,29 @@ V rámci tvorby xml souborů vytvoříme šablony barev v colors.xml, které bud
     <color name="snow_white">#FFFFFF</color>
     </resources>
 
+# Tvorba řídící jednoky aplikace
+Vytvoření třídy MainActivity. V metodě onCreate zavolejte super.onCreate(savedInstanceState) a nastavte rozložení pomocí setContentView(R.layout.activity_main).
 
+    class MainActivity : AppCompatActivity() {
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+Inicializace komponent. Vytvořte instanci SnowfallView, kterou přidáte do FrameLayout s ID snowContainer pomocí findViewById.
+Nastavení posluchačů pro tlačítka:
+
+Přidejte posluchače událostí pro tlačítko "sníh", které přepíná sněžení voláním snowView.toggleSnowing().
+Pro tlačítko "generovat dárek" zavolejte metody getRandomGift() a getRandomChristmasQuote(), a poté zobrazte dialog pomocí showGiftDialog(gift, quote).
+Nastavte posluchače pro tlačítka "zrychlit sněžení" a "zpomaliť sněžení", které volají metody snowView.increaseSpeed() a snowView.decreaseSpeed().
+Vytvoření metody pro získání náhodného vánočního citátu:
+
+Vytvořte metodu getRandomChristmasQuote(), která vrací náhodný citát z předdefinovaného seznamu vánočních citátů.
+Vytvoření metody pro získání náhodného dárku:
+
+Vytvořte metodu getRandomGift(), která vrací náhodný dárek z předdefinovaného seznamu dárků.
+Vytvoření metody pro zobrazení dialogu:
+
+Vytvořte metodu showGiftDialog(gift: String, quote: String), která zobrazuje dialog s názvem "Tenhle je pro tebe 🎁" a zprávou obsahující vybraný dárek a citát. Přidejte tlačítko pro zavření dialogu.
 
 
