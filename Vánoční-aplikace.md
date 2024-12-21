@@ -15,7 +15,7 @@ Použijeme <FrameLayout> jako kořenový element a nastavte vánoční pozadí p
 
     </FrameLayout>
 
-Tvorba pozadí aplikace - obrázek vánočního stromku (@drawable/christmas_tree), zarovnání nahoru a na střed.
+Tvorba pozadí aplikace - obrázek vánočního stromku (@drawable/christmas_tree), zarovnání nahoru a na střed. Umístění .png souboru do drawable
 
     <ImageView
         android:id="@+id/decorImage"
