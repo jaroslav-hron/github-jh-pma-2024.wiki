@@ -120,20 +120,83 @@ Vytvoření třídy MainActivity. V metodě onCreate zavolejte super.onCreate(sa
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-Inicializace komponent. Vytvořte instanci SnowfallView, kterou přidáte do FrameLayout s ID snowContainer pomocí findViewById.
-Nastavení posluchačů pro tlačítka:
+Inicializace komponent - vytvoříme instanci SnowfallView, kterou přebezmeme z FrameLayout s ID snowContainer pomocí findViewById.
 
-Přidejte posluchače událostí pro tlačítko "sníh", které přepíná sněžení voláním snowView.toggleSnowing().
+       val snowView = SnowfallView(this)
+        findViewById<FrameLayout>(R.id.snowContainer).addView(snowView)
+
+
+Přidáme posluchače pro tlačítko "Přepinej počasí", voláním snowView.toggleSnowing().
+
+       findViewById<Button>(R.id.snowButton).setOnClickListener {
+            snowView.toggleSnowing()
+        }
+
 Pro tlačítko "generovat dárek" zavolejte metody getRandomGift() a getRandomChristmasQuote(), a poté zobrazte dialog pomocí showGiftDialog(gift, quote).
+
+       findViewById<Button>(R.id.generateGiftButton).setOnClickListener {
+            val gift = getRandomGift()  // Získání náhodného dárku
+            val quote = getRandomChristmasQuote()  // Získání náhodného citátu
+            showGiftDialog(gift, quote)  // Zobrazení dialogu s dárkem a citátem
+        }
+
+
 Nastavte posluchače pro tlačítka "zrychlit sněžení" a "zpomaliť sněžení", které volají metody snowView.increaseSpeed() a snowView.decreaseSpeed().
+
+       findViewById<Button>(R.id.increaseSpeedButton).setOnClickListener {
+            snowView.increaseSpeed()
+        }
+
+        findViewById<Button>(R.id.decreaseSpeedButton).setOnClickListener {
+            snowView.decreaseSpeed()
+        }
+
 Vytvoření metody pro získání náhodného vánočního citátu:
-
 Vytvořte metodu getRandomChristmasQuote(), která vrací náhodný citát z předdefinovaného seznamu vánočních citátů.
+
+       private fun getRandomChristmasQuote(): String {
+        val quotes = listOf(
+            "Tohle sis vždycky přál",
+            "Užij si to",
+            "Přímo od ježíška",
+            "Tenhle rok jsi byl hodnej",
+            "Hezké svátky"
+        )
+        return quotes.random()  // Náhodný citát
+    }
+
 Vytvoření metody pro získání náhodného dárku:
+Metoda getRandomGift(), která vrací náhodný dárek z předdefinovaného seznamu dárků.
 
-Vytvořte metodu getRandomGift(), která vrací náhodný dárek z předdefinovaného seznamu dárků.
-Vytvoření metody pro zobrazení dialogu:
+       private fun getRandomGift(): String {
+        val giftNames = listOf(
+            "Jednorožčí ponožky",
+            "Vánoční hrnek",
+            "Turbo sáňky",
+            "Zlatá hvězda na stromeček",
+            "Magická svíčka",
+            "Rukavice se zabudovaným ohřevem",
+            "LED diodové sobí rohy",
+            "Zmrzlinový stroj na Vánoce",
+            "Létající dron soba",
+            "Rybářskej kalendář",
+            "Párátko",
+            "Bonsai",
+            "Zvoneček na kolo"
+        )
+        return giftNames.random()  // Náhodný dárek
+    }
 
-Vytvořte metodu showGiftDialog(gift: String, quote: String), která zobrazuje dialog s názvem "Tenhle je pro tebe 🎁" a zprávou obsahující vybraný dárek a citát. Přidejte tlačítko pro zavření dialogu.
+
+Vytvořte metodu showGiftDialog(gift: String, quote: String), která zobrazuje dialog s názvem "Tenhle je pro tebe 🎁" a zprávou obsahující vybraný dárek a citát. + tlačítko pro zavření dialogu.
+
+        private fun showGiftDialog(gift: String, quote: String) {
+        val message = "Našli jste pod stromečkem:\n$gift\n\n$quote"
+        AlertDialog.Builder(this)
+            .setTitle("Tenhle je pro tebe 🎁")  // Titulek dialogu
+            .setMessage(message)  // Zpráva dialogu
+            .setPositiveButton("Super!") { dialog, _ -> dialog.dismiss() }  // Tlačítko pro zavření dialogu
+            .show()  // Zobrazení dialogu
+    }
 
 
