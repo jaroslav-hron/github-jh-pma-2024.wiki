@@ -1,13 +1,13 @@
 Popis aplikace:
 Aplikace umožňuje uživatelům spravovat zařízení prostřednictvím přidávání nových zařízení, jejich ověřování a zobrazování. Uživatelé mohou také importovat ověřená zařízení a finalizovat jejich evidenci.
 
-# MainActivity
+### # MainActivity
 Aplikace se spouští na hlavní obrazovce (MainActivity), která obsahuje jednoduché menu se dvěma tlačítky rozvrženými pomocí LinearLayout.
 
 První tlačítko slouží k přidání nového zařízení a otevírá aktivitu AddDeviceActivity.
 Druhé tlačítko slouží k zobrazení všech evidovaných zařízení a otevírá aktivitu ViewDevicesActivity.
 
-# AddDeviceActivity
+### # AddDeviceActivity
 Tato aktivita umožňuje uživatelům přidávat nová zařízení do databáze nebo přejít k ověřování a importování existujících zařízení.
 Layout:
 Layout je definován pomocí LinearLayout a obsahuje:
@@ -16,15 +16,21 @@ Tlačítko "Ověřit a importovat zařízení": otevře aktivitu CheckAndFinaliz
 Tlačítko "Zpět": vrací uživatele zpět do hlavního menu.
 
 
-
-### Přidání zařízení
+### AddMoreDeviceActivity
 Po kliknutí na tlačítko "Přidat zařízení" je uživatel přesměrován na aktivitu, kde může přidat více zařízení najednou. Uživatelé zadávají údaje o zařízeních prostřednictvím formuláře, který je uložen do databáze.
-Ověření a import zařízení:
-Tlačítko "Ověřit a importovat zařízení" spouští aktivitu CheckAndFinalizeDevicesActivity, kde jsou zařízení ověřena, zobrazena a připravena k finalizaci.
+Tato sekce umožňuje hromadné přidání zařízení s automatickým generováním unikátních kódů. Uživatel zadává základní informace jako prefix, počet zařízení, budovu, podlaží, místnost, popis, standard a provozní stav.
+
+Načítání prefixu: Po zadání prefixu lze tlačítkem „Načíst pořadí“ získat další volné číslo a vygenerovat unikátní kód zařízení.
+Hromadné přidání: Na základě zadaného prefixu a počtu zařízení se automaticky vytvoří a uloží unikátní kódy do databáze.
+Validace: Ověřuje se vyplnění povinných polí – prefix, počet zařízení a standard. Při chybě se zobrazí upozornění.
+Spinner: Nabízí výběr provozního stavu, například Chybí, Ukradeno nebo V provozu.
+Databázová logika:
+getLastNumberWithPrefix(prefix) vrací poslední číslo s prefixem.
+insertAsset(values) ukládá data zařízení do databáze.
+Storno: Tlačítkem „Storno“ se ukončí aktivita bez uložení dat.
 
 ### CheckAndFinalizeDevicesActivity
-Tato aktivita slouží k ověření správnosti dat zařízení a jejich finalizaci do evidence.
-
+Tlačítko "Ověřit a importovat zařízení" spouští aktivitu CheckAndFinalizeDevicesActivity, kde jsou zařízení ověřena, zobrazena a připravena k finalizaci.
 Obsahuje:
 Textové pole TextView pro zobrazení stavu ověření.
 Tlačítko "Finalizovat zařízení": uloží zařízení jako ověřená.
@@ -39,36 +45,46 @@ Finalizace zařízení:
 
 Kliknutím na tlačítko "Finalizovat zařízení" jsou validní zařízení označena jako dokončená a uložena do databáze. Uživatel je informován pomocí zprávy Toast.
 
-### ViewDevicesActivity
-Tato aktivita zajišťuje zobrazení všech aktuálně evidovaných zařízení.
+### Display Devices Activity
+Tato aktivita zajišťuje zobrazení všech aktuálně evidovaných zařízení, která již prošla procesem uvedení do provozu.
+Tato funkce poskytuje přehled zařízení uložených v databázi s možností filtrování podle budovy a standardu.
 
-Layout:
+Seznam zařízení: Všechna zařízení jsou zobrazena v seznamu s detaily jako kód, budova, podlaží, místnost, popis, standard a stav.
+Filtrování:
+Výběrem budovy a standardu v příslušných Spinner prvcích lze zobrazit pouze odpovídající zařízení.
+Pokud nejsou vybrány žádné filtry, zobrazí se všechna zařízení.
+Spinner logika: Dynamicky načítá dostupné budovy a standardy z databáze a přidává možnost "Vyberte".
+Ovládání:
+Tlačítkem Filtruj se aplikují filtry.
+Tlačítkem Zpět se vrací zpět na hlavní obrazovku.
+Zobrazení: Pokud není nalezen žádný výsledek, zobrazí se upozornění.
 
-Obsahuje:
-RecyclerView pro zobrazení seznamu zařízení.
-Tlačítko "Zpět": umožňuje návrat na hlavní menu.
-Funkce:
 
-Načítá zařízení z databáze a zobrazuje je v seznamu prostřednictvím adaptéru DeviceAdapter.
-Umožňuje uživatelům vidět detailní informace o jednotlivých zařízeních, jako je název zařízení, kód a standard.
-Databáze
-Aplikace používá knihovnu Room pro práci s lokální databází.
+### Prvky databáze
 
-Třídy:
+Třída AssetDatabaseHelper spravuje databázi aplikace. Zde jsou klíčové aspekty:
 
-DeviceDatabase.kt:
+Konstanty:
 
-Definuje databázovou třídu pomocí Room frameworku.
-Obsahuje entitu Device a verzi databáze.
-Device.kt:
+DATABASE_NAME a DATABASE_VERSION: Název databáze a její verze.
+TABLE_NAME a sloupce (COLUMN_*): Definice tabulky assets.
+Nový sloupec COLUMN_IS_FINALIZED: Označuje dokončení zařízení (0 = ne, 1 = ano).
+Vytvoření tabulky (onCreate):
 
-Reprezentuje tabulku v databázi pojmenovanou "devices".
-Obsahuje sloupce jako id, deviceName, deviceCode a standard.
-DeviceDao.kt:
+SQL příkaz vytvoří tabulku s klíčovými informacemi zařízení, jako jsou kód zařízení, budova, místnost, popis apod.
+Aktualizace tabulky (onUpgrade):
 
-Data Access Object (DAO) pro práci s tabulkou devices.
-Obsahuje metody:
-insertDevice: Přidání nového zařízení.
-getAllDevices: Načtení všech zařízení.
-deleteDeviceById: Smazání konkrétního zařízení podle ID.
-finalizeDevice: Označení zařízení jako dokončené.
+Přidává nové sloupce při změně struktury databáze.
+Základní operace:
+
+insertAsset: Přidává nové zařízení do databáze.
+finalizeDevice: Nastavuje zařízení jako dokončené.
+Načítání dat:
+
+getUnfinalizedDevices: Vrací seznam nedokončených zařízení.
+getAllDevices: Vrací všechna zařízení.
+getFilteredDevices: Filtruje zařízení podle budovy a standardu.
+Pomocné funkce:
+
+getDistinctValues: Vrací jedinečné hodnoty sloupce (např. seznam budov).
+getLastNumberWithPrefix: Získává nejvyšší číslo zařízení s daným prefixem.
